@@ -1,0 +1,776 @@
+<routes>
+
+      <vType id="standard" vClass="passenger"
+            color="0.5,0.5,0.5" maxSpeed="13.89"
+            accel="2.6" decel="4.5" length="5"
+            sigma="0.5"/>
+
+      <vType id="transit" vClass="bus"
+            color="0,0,1" maxSpeed="11.11"
+            accel="1.2" decel="3.0" length="12"
+            sigma="0.3"/>
+
+      <vType id="emergency" vClass="emergency"
+            color="1,0,0" maxSpeed="22.22"
+            accel="3.5" decel="6.0" length="6"
+            speedFactor="1.5" sigma="0.0"/>
+
+      <!-- All flows run the full 36000s horizon. Rates roughly
+           doubled vs. the original 3600s file, plus four new OD
+           pairs, for materially heavier background demand. -->
+
+      <flow id="flow_std_A_col" type="standard"
+            from="A0A1" to="C1C2"
+            begin="0" end="36000"
+            vehsPerHour="500"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_C_col" type="standard"
+            from="C2C1" to="A1A0"
+            begin="0" end="36000"
+            vehsPerHour="460"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_row_A" type="standard"
+            from="A0B0" to="B2C2"
+            begin="0" end="36000"
+            vehsPerHour="420"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_row_C" type="standard"
+            from="C0B0" to="B2A2"
+            begin="0" end="36000"
+            vehsPerHour="400"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_diag_1" type="standard"
+            from="A0A1" to="B1B2"
+            begin="0" end="36000"
+            vehsPerHour="200"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_diag_2" type="standard"
+            from="C0C1" to="B1A1"
+            begin="0" end="36000"
+            vehsPerHour="180"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_transit_NS" type="transit"
+            from="A0A1" to="C1C2"
+            begin="0" end="36000"
+            vehsPerHour="70"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_transit_EW" type="transit"
+            from="A0B0" to="B2C2"
+            begin="0" end="36000"
+            vehsPerHour="55"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_diag_3" type="standard"
+            from="A2A1" to="C1C0"
+            begin="0" end="36000"
+            vehsPerHour="220"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_diag_4" type="standard"
+            from="C2C1" to="A1A2"
+            begin="0" end="36000"
+            vehsPerHour="200"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_col_B" type="standard"
+            from="B0B1" to="B1B2"
+            begin="0" end="36000"
+            vehsPerHour="260"
+            departLane="best" departSpeed="max"/>
+
+      <flow id="flow_std_col_B_r" type="standard"
+            from="B2B1" to="B1B0"
+            begin="0" end="36000"
+            vehsPerHour="240"
+            departLane="best" departSpeed="max"/>
+
+      <!-- Emergency vehicles — 169 trips, Poisson-spaced
+           (mean 220s) across 36000s, drawn with
+           replacement from 16 directional OD combos. Repeated
+           directions are expected and intentional, not deduplicated.
+           Sorted ascending by depart, as SUMO requires. -->
+
+      <trip id="ev_1" type="emergency"
+            from="B2C2" to="C1C0"
+            depart="224.4"/>
+
+      <trip id="ev_2" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="230.0"/>
+
+      <trip id="ev_3" type="emergency"
+            from="B2C2" to="C1C0"
+            depart="300.7"/>
+
+      <trip id="ev_4" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="356.3"/>
+
+      <trip id="ev_5" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="649.7"/>
+
+      <trip id="ev_6" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="898.1"/>
+
+      <trip id="ev_7" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="1388.1"/>
+
+      <trip id="ev_8" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="1408.1"/>
+
+      <trip id="ev_9" type="emergency"
+            from="C0C1" to="B1A1"
+            depart="1528.7"/>
+
+      <trip id="ev_10" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="1535.4"/>
+
+      <trip id="ev_11" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="1589.6"/>
+
+      <trip id="ev_12" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="1744.5"/>
+
+      <trip id="ev_13" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="1750.4"/>
+
+      <trip id="ev_14" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="1799.2"/>
+
+      <trip id="ev_15" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="2030.1"/>
+
+      <trip id="ev_16" type="emergency"
+            from="A2A1" to="B1B0"
+            depart="2203.3"/>
+
+      <trip id="ev_17" type="emergency"
+            from="A0A1" to="B1B2"
+            depart="2258.1"/>
+
+      <trip id="ev_18" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="2453.8"/>
+
+      <trip id="ev_19" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="2818.5"/>
+
+      <trip id="ev_20" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="2820.0"/>
+
+      <trip id="ev_21" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="3180.5"/>
+
+      <trip id="ev_22" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="3444.1"/>
+
+      <trip id="ev_23" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="3535.6"/>
+
+      <trip id="ev_24" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="3572.7"/>
+
+      <trip id="ev_25" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="4266.1"/>
+
+      <trip id="ev_26" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="4356.3"/>
+
+      <trip id="ev_27" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="4377.8"/>
+
+      <trip id="ev_28" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="4400.1"/>
+
+      <trip id="ev_29" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="4813.9"/>
+
+      <trip id="ev_30" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="5017.5"/>
+
+      <trip id="ev_31" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="5379.6"/>
+
+      <trip id="ev_32" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="5667.4"/>
+
+      <trip id="ev_33" type="emergency"
+            from="A0A1" to="C1C2"
+            depart="5836.4"/>
+
+      <trip id="ev_34" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="6632.0"/>
+
+      <trip id="ev_35" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="6736.7"/>
+
+      <trip id="ev_36" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="6913.3"/>
+
+      <trip id="ev_37" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="7302.4"/>
+
+      <trip id="ev_38" type="emergency"
+            from="B2C2" to="C1C0"
+            depart="7514.4"/>
+
+      <trip id="ev_39" type="emergency"
+            from="B2C2" to="C1C0"
+            depart="7949.6"/>
+
+      <trip id="ev_40" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="8139.1"/>
+
+      <trip id="ev_41" type="emergency"
+            from="A2A1" to="B1B0"
+            depart="8407.4"/>
+
+      <trip id="ev_42" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="8417.7"/>
+
+      <trip id="ev_43" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="8474.6"/>
+
+      <trip id="ev_44" type="emergency"
+            from="A2A1" to="B1B0"
+            depart="8549.7"/>
+
+      <trip id="ev_45" type="emergency"
+            from="A0A1" to="C1C2"
+            depart="8568.0"/>
+
+      <trip id="ev_46" type="emergency"
+            from="A2A1" to="B1B0"
+            depart="8626.3"/>
+
+      <trip id="ev_47" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="8649.8"/>
+
+      <trip id="ev_48" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="8721.4"/>
+
+      <trip id="ev_49" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="8943.6"/>
+
+      <trip id="ev_50" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="9043.4"/>
+
+      <trip id="ev_51" type="emergency"
+            from="B2C2" to="C1C0"
+            depart="9145.1"/>
+
+      <trip id="ev_52" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="9196.8"/>
+
+      <trip id="ev_53" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="9265.2"/>
+
+      <trip id="ev_54" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="9872.2"/>
+
+      <trip id="ev_55" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="10101.9"/>
+
+      <trip id="ev_56" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="10308.6"/>
+
+      <trip id="ev_57" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="10349.9"/>
+
+      <trip id="ev_58" type="emergency"
+            from="A0A1" to="B1B2"
+            depart="10637.2"/>
+
+      <trip id="ev_59" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="10676.5"/>
+
+      <trip id="ev_60" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="10781.4"/>
+
+      <trip id="ev_61" type="emergency"
+            from="B2C2" to="C1C0"
+            depart="11784.3"/>
+
+      <trip id="ev_62" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="12009.1"/>
+
+      <trip id="ev_63" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="12188.2"/>
+
+      <trip id="ev_64" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="12442.1"/>
+
+      <trip id="ev_65" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="12849.2"/>
+
+      <trip id="ev_66" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="13178.3"/>
+
+      <trip id="ev_67" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="13235.6"/>
+
+      <trip id="ev_68" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="13242.7"/>
+
+      <trip id="ev_69" type="emergency"
+            from="A2A1" to="B1B0"
+            depart="13326.1"/>
+
+      <trip id="ev_70" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="13394.7"/>
+
+      <trip id="ev_71" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="13446.8"/>
+
+      <trip id="ev_72" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="14076.7"/>
+
+      <trip id="ev_73" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="14536.6"/>
+
+      <trip id="ev_74" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="14619.7"/>
+
+      <trip id="ev_75" type="emergency"
+            from="A0A1" to="B1B2"
+            depart="14854.1"/>
+
+      <trip id="ev_76" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="14964.9"/>
+
+      <trip id="ev_77" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="15506.1"/>
+
+      <trip id="ev_78" type="emergency"
+            from="A0A1" to="B1B2"
+            depart="15641.2"/>
+
+      <trip id="ev_79" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="15708.9"/>
+
+      <trip id="ev_80" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="15771.2"/>
+
+      <trip id="ev_81" type="emergency"
+            from="A2A1" to="B1B0"
+            depart="15952.5"/>
+
+      <trip id="ev_82" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="16019.5"/>
+
+      <trip id="ev_83" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="16212.8"/>
+
+      <trip id="ev_84" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="16714.6"/>
+
+      <trip id="ev_85" type="emergency"
+            from="A0A1" to="B1B2"
+            depart="16826.8"/>
+
+      <trip id="ev_86" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="16881.2"/>
+
+      <trip id="ev_87" type="emergency"
+            from="A0A1" to="C1C2"
+            depart="18202.7"/>
+
+      <trip id="ev_88" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="18359.4"/>
+
+      <trip id="ev_89" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="18380.4"/>
+
+      <trip id="ev_90" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="18391.0"/>
+
+      <trip id="ev_91" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="18416.6"/>
+
+      <trip id="ev_92" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="18633.8"/>
+
+      <trip id="ev_93" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="18979.3"/>
+
+      <trip id="ev_94" type="emergency"
+            from="C0C1" to="B1A1"
+            depart="19100.0"/>
+
+      <trip id="ev_95" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="19114.4"/>
+
+      <trip id="ev_96" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="19220.2"/>
+
+      <trip id="ev_97" type="emergency"
+            from="C0C1" to="B1A1"
+            depart="20441.7"/>
+
+      <trip id="ev_98" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="20607.4"/>
+
+      <trip id="ev_99" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="21386.8"/>
+
+      <trip id="ev_100" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="21820.6"/>
+
+      <trip id="ev_101" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="21823.2"/>
+
+      <trip id="ev_102" type="emergency"
+            from="A0A1" to="C1C2"
+            depart="22103.8"/>
+
+      <trip id="ev_103" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="22355.6"/>
+
+      <trip id="ev_104" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="22525.0"/>
+
+      <trip id="ev_105" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="22593.3"/>
+
+      <trip id="ev_106" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="22818.7"/>
+
+      <trip id="ev_107" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="22844.7"/>
+
+      <trip id="ev_108" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="22970.2"/>
+
+      <trip id="ev_109" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="23103.2"/>
+
+      <trip id="ev_110" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="23779.7"/>
+
+      <trip id="ev_111" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="24238.7"/>
+
+      <trip id="ev_112" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="24306.0"/>
+
+      <trip id="ev_113" type="emergency"
+            from="A0A1" to="B1B2"
+            depart="24458.7"/>
+
+      <trip id="ev_114" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="24502.0"/>
+
+      <trip id="ev_115" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="25038.3"/>
+
+      <trip id="ev_116" type="emergency"
+            from="B2C2" to="C1C0"
+            depart="25488.0"/>
+
+      <trip id="ev_117" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="25566.0"/>
+
+      <trip id="ev_118" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="25790.1"/>
+
+      <trip id="ev_119" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="25996.7"/>
+
+      <trip id="ev_120" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="26033.2"/>
+
+      <trip id="ev_121" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="26349.5"/>
+
+      <trip id="ev_122" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="26520.0"/>
+
+      <trip id="ev_123" type="emergency"
+            from="A0A1" to="C1C2"
+            depart="26851.7"/>
+
+      <trip id="ev_124" type="emergency"
+            from="A0A1" to="B1B2"
+            depart="27018.0"/>
+
+      <trip id="ev_125" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="27018.1"/>
+
+      <trip id="ev_126" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="27104.3"/>
+
+      <trip id="ev_127" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="27108.7"/>
+
+      <trip id="ev_128" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="27690.9"/>
+
+      <trip id="ev_129" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="28155.0"/>
+
+      <trip id="ev_130" type="emergency"
+            from="A0A1" to="C1C2"
+            depart="28547.0"/>
+
+      <trip id="ev_131" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="28627.9"/>
+
+      <trip id="ev_132" type="emergency"
+            from="A0B0" to="B1C1"
+            depart="28641.0"/>
+
+      <trip id="ev_133" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="29103.8"/>
+
+      <trip id="ev_134" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="29749.9"/>
+
+      <trip id="ev_135" type="emergency"
+            from="C0C1" to="B1A1"
+            depart="29769.6"/>
+
+      <trip id="ev_136" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="29916.0"/>
+
+      <trip id="ev_137" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="29931.7"/>
+
+      <trip id="ev_138" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="30246.3"/>
+
+      <trip id="ev_139" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="30565.6"/>
+
+      <trip id="ev_140" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="30595.9"/>
+
+      <trip id="ev_141" type="emergency"
+            from="C0C1" to="B1A1"
+            depart="30737.8"/>
+
+      <trip id="ev_142" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="30913.3"/>
+
+      <trip id="ev_143" type="emergency"
+            from="C0C1" to="B1A1"
+            depart="30981.1"/>
+
+      <trip id="ev_144" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="31434.1"/>
+
+      <trip id="ev_145" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="31555.1"/>
+
+      <trip id="ev_146" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="31607.5"/>
+
+      <trip id="ev_147" type="emergency"
+            from="C0C1" to="B1A1"
+            depart="31778.0"/>
+
+      <trip id="ev_148" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="32066.0"/>
+
+      <trip id="ev_149" type="emergency"
+            from="C2C1" to="A1A0"
+            depart="32115.4"/>
+
+      <trip id="ev_150" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="32197.6"/>
+
+      <trip id="ev_151" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="33369.9"/>
+
+      <trip id="ev_152" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="33600.8"/>
+
+      <trip id="ev_153" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="33727.6"/>
+
+      <trip id="ev_154" type="emergency"
+            from="A0A1" to="C1C2"
+            depart="33887.9"/>
+
+      <trip id="ev_155" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="33916.3"/>
+
+      <trip id="ev_156" type="emergency"
+            from="A0A1" to="B1B2"
+            depart="33972.3"/>
+
+      <trip id="ev_157" type="emergency"
+            from="C2C1" to="B1B0"
+            depart="34063.1"/>
+
+      <trip id="ev_158" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="34258.3"/>
+
+      <trip id="ev_159" type="emergency"
+            from="B0B1" to="A1A2"
+            depart="34315.9"/>
+
+      <trip id="ev_160" type="emergency"
+            from="A2B2" to="B0C0"
+            depart="34370.6"/>
+
+      <trip id="ev_161" type="emergency"
+            from="A2A1" to="C1C0"
+            depart="34386.8"/>
+
+      <trip id="ev_162" type="emergency"
+            from="A2A1" to="B1B0"
+            depart="34606.2"/>
+
+      <trip id="ev_163" type="emergency"
+            from="C0B0" to="B2A2"
+            depart="34663.4"/>
+
+      <trip id="ev_164" type="emergency"
+            from="B2C2" to="C1C0"
+            depart="35182.2"/>
+
+      <trip id="ev_165" type="emergency"
+            from="A1B1" to="C1C2"
+            depart="35614.2"/>
+
+      <trip id="ev_166" type="emergency"
+            from="C2B2" to="B0A0"
+            depart="35630.3"/>
+
+      <trip id="ev_167" type="emergency"
+            from="B0A0" to="A1A2"
+            depart="35690.1"/>
+
+      <trip id="ev_168" type="emergency"
+            from="C0C1" to="B1A1"
+            depart="35933.4"/>
+
+      <trip id="ev_169" type="emergency"
+            from="B2B1" to="C1C0"
+            depart="35986.4"/>
+
+</routes>

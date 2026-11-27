@@ -1,0 +1,33 @@
+<configuration>
+
+  <input>
+    <net-file value="../network/diana_network.net.xml"/>
+    <route-files value="../network/demand_tidal.rou.xml"/>
+    <additional-files value="../network/diana_tls.add.xml"/>
+  </input>
+
+  <time>
+    <begin value="0"/>
+    <end value="36000"/>
+    <step-length value="1"/>
+  </time>
+
+  <output>
+    <tripinfo-output value="../results/diana_tripinfo.xml"/>
+    <summary-output value="../results/diana_summary.xml"/>
+    <queue-output value="../results/diana_queues.xml"/>
+  </output>
+
+  <processing>
+    <ignore-route-errors value="true"/>
+    <collision.action value="warn"/>
+    <time-to-teleport value="600"/>
+    <time-to-teleport.highways value="300"/>
+  </processing>
+
+  <report>
+    <verbose value="false"/>
+    <no-step-log value="true"/>
+  </report>
+
+</configuration>

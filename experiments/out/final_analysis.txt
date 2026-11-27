@@ -1,0 +1,50 @@
+
+=== profile 1x ===
+config                                        n      Delay/veh (s)    Avg waiting (s)            Arrived      Stuck outside   EV clearance (s)   Peak waiting (s)
+fixed30 1x                                   20     70.08±1.08         5.45±0.07      3120.75±6.65         0.00±0.00       127.20±5.32        15.41±0.65   
+fixed 1x                                     20     71.43±1.26         7.34±0.11      3115.50±9.01         0.00±0.00       133.89±8.37        23.36±1.23   
+ccrgs 1x                                     20     71.43±1.26         7.34±0.11      3115.50±9.01         0.00±0.00       133.89±8.37        23.36±1.23   
+diana 1x                                     20     70.67±4.42         4.60±0.25      3125.50±10.66        0.00±0.00        68.37±7.77        14.14±2.22   
+diana 1x --set OWN_SIGNAL=False --set SHARED 20    217.99±9.74         6.47±0.22      2876.05±23.94      224.95±23.35       99.39±16.82       14.70±3.33   
+diana 1x --set ECA_ENABLED=False             20     64.99±3.53         4.28±0.19      3121.05±8.04         0.10±0.31        94.64±13.55       10.97±1.54   
+diana 1x --set REROUTE_ENABLED=False         20     71.49±4.70         4.61±0.24      3126.90±8.53         0.00±0.00        68.22±7.94        14.02±2.21   
+diana 1x --set PREDICT_ENABLED=False         20     72.32±6.08         4.69±0.28      3119.65±11.58        0.00±0.00        67.50±6.57        14.81±2.62   
+diana 1x --set DOWNSTREAM_ENABLED=False      20     72.05±13.75        4.57±0.67      3110.80±32.11        4.10±11.87       73.14±10.07       13.57±2.53   
+dgmarl 1x                                    20     61.58±12.41        3.14±0.73      3123.90±15.47        1.10±3.40       101.03±10.43       10.25±5.47   
+dgmarl 1x --set FIXED_INFRA=False            20     78.53±3.26         4.15±0.24      3109.45±7.49         0.80±1.74       110.94±11.24       10.05±3.42   
+
+  paired vs 'diana 1x' (Δ% = ref vs other; + means ref better; wins = seeds ref better)
+  vs fixed30 1x                               Delay/veh: -0.8% w8/20 p=0.5732 | Avg waiting: +15.5% w20/20 p=0.0000 | Arrived: +0.2% w14/20 p=0.1042 | Stuck outside: +0.0% w0/20 p=nan | EV clearance: +46.2% w20/20 p=0.0000
+  vs fixed 1x                                 Delay/veh: +1.1% w10/20 p=0.5755 | Avg waiting: +37.3% w20/20 p=0.0001 | Arrived: +0.3% w16/20 p=0.0016 | Stuck outside: +0.0% w0/20 p=nan | EV clearance: +48.9% w20/20 p=0.0000
+  vs ccrgs 1x                                 Delay/veh: +1.1% w10/20 p=0.5755 | Avg waiting: +37.3% w20/20 p=0.0001 | Arrived: +0.3% w16/20 p=0.0016 | Stuck outside: +0.0% w0/20 p=nan | EV clearance: +48.9% w20/20 p=0.0000
+  vs diana 1x --set OWN_SIGNAL=False --set SH Delay/veh: +67.6% w20/20 p=0.0000 | Avg waiting: +28.9% w20/20 p=0.0000 | Arrived: +8.7% w20/20 p=0.0001 | Stuck outside: +100.0% w20/20 p=0.0001 | EV clearance: +31.2% w20/20 p=0.0000
+  vs diana 1x --set ECA_ENABLED=False         Delay/veh: -8.7% w3/20 p=0.0009 | Avg waiting: -7.6% w3/20 p=0.0004 | Arrived: +0.1% w14/20 p=0.1259 | Stuck outside: +100.0% w2/20 p=0.1573 | EV clearance: +27.8% w20/20 p=0.0000
+  vs diana 1x --set REROUTE_ENABLED=False     Delay/veh: +1.1% w8/20 p=0.3305 | Avg waiting: +0.3% w5/20 p=0.9250 | Arrived: -0.0% w6/20 p=0.7004 | Stuck outside: +0.0% w0/20 p=nan | EV clearance: -0.2% w5/20 p=0.3305
+  vs diana 1x --set PREDICT_ENABLED=False     Delay/veh: +2.3% w10/20 p=0.4980 | Avg waiting: +2.0% w11/20 p=0.4980 | Arrived: +0.2% w13/20 p=0.1125 | Stuck outside: +0.0% w0/20 p=nan | EV clearance: -1.3% w10/20 p=1.0000
+  vs diana 1x --set DOWNSTREAM_ENABLED=False  Delay/veh: +1.9% w7/20 p=0.6477 | Avg waiting: -0.7% w7/20 p=0.4304 | Arrived: +0.5% w13/20 p=0.0441 | Stuck outside: +100.0% w3/20 p=0.1088 | EV clearance: +6.5% w13/20 p=0.1327
+  vs dgmarl 1x                                Delay/veh: -14.8% w4/20 p=0.0296 | Avg waiting: -46.4% w2/20 p=0.0000 | Arrived: +0.1% w10/20 p=0.7793 | Stuck outside: +100.0% w2/20 p=0.1797 | EV clearance: +32.3% w20/20 p=0.0000
+  vs dgmarl 1x --set FIXED_INFRA=False        Delay/veh: +10.0% w19/20 p=0.0000 | Avg waiting: -10.9% w2/20 p=0.0006 | Arrived: +0.5% w18/20 p=0.0003 | Stuck outside: +100.0% w5/20 p=0.0422 | EV clearance: +38.4% w20/20 p=0.0000
+
+=== profile tidal ===
+config                                        n      Delay/veh (s)    Avg waiting (s)            Arrived      Stuck outside   EV clearance (s)   Peak waiting (s)
+fixed30 tidal                                20    358.77±69.76       28.88±15.31     3031.40±292.03     626.90±213.54     171.50±34.49      122.07±70.78  
+fixed tidal                                  20    338.47±34.79       20.18±6.72      3151.15±128.31     526.15±96.18      189.24±37.79       87.51±59.19  
+ccrgs tidal                                  20    287.94±35.47       12.45±3.60      3335.05±88.82      403.60±59.01      181.63±22.90       42.16±30.72  
+diana tidal                                  20    293.16±83.15       11.79±9.33      3230.50±310.45     430.35±226.64     123.16±52.54       57.29±72.94  
+diana tidal --set OWN_SIGNAL=False --set SHA 20    449.62±65.75       28.52±19.08     2752.85±274.94     889.70±167.17     230.70±65.90      140.06±108.44 
+diana tidal --set ECA_ENABLED=False          20    264.69±32.34       10.33±6.76      3333.20±174.27     335.70±98.69      168.24±34.52       53.08±68.96  
+diana tidal --set REROUTE_ENABLED=False      20    270.31±31.81       11.57±6.52      3302.30±175.34     384.20±117.20     114.48±25.27       51.06±43.52  
+diana tidal --set PREDICT_ENABLED=False      20    287.22±42.59       10.77±7.94      3245.05±238.32     397.00±159.55     107.34±18.05       55.33±58.94  
+diana tidal --set DOWNSTREAM_ENABLED=False   20    290.43±64.31       16.83±16.20     3181.85±307.02     462.25±197.63     129.79±44.33       96.65±107.32 
+dgmarl tidal                                 20    306.29±75.90       19.40±18.88     3147.30±329.48     545.40±225.18     177.20±43.70       92.92±102.07 
+
+  paired vs 'diana tidal' (Δ% = ref vs other; + means ref better; wins = seeds ref better)
+  vs fixed30 tidal                            Delay/veh: +18.3% w17/20 p=0.0027 | Avg waiting: +59.2% w17/20 p=0.0005 | Arrived: +6.6% w14/20 p=0.0329 | Stuck outside: +31.4% w17/20 p=0.0040 | EV clearance: +28.2% w18/20 p=0.0020
+  vs fixed tidal                              Delay/veh: +13.4% w17/20 p=0.0153 | Avg waiting: +41.6% w18/20 p=0.0006 | Arrived: +2.5% w14/20 p=0.1536 | Stuck outside: +18.2% w16/20 p=0.0333 | EV clearance: +34.9% w18/20 p=0.0019
+  vs ccrgs tidal                              Delay/veh: -1.8% w10/20 p=0.6477 | Avg waiting: +5.3% w14/20 p=0.1650 | Arrived: -3.1% w9/20 p=0.4524 | Stuck outside: -6.6% w10/20 p=0.6950 | EV clearance: +32.2% w19/20 p=0.0015
+  vs diana tidal --set OWN_SIGNAL=False --set Delay/veh: +34.8% w18/20 p=0.0000 | Avg waiting: +58.6% w17/20 p=0.0014 | Arrived: +17.4% w17/20 p=0.0003 | Stuck outside: +51.6% w18/20 p=0.0002 | EV clearance: +46.6% w18/20 p=0.0006
+  vs diana tidal --set ECA_ENABLED=False      Delay/veh: -10.8% w9/20 p=0.2774 | Avg waiting: -14.2% w10/20 p=0.9273 | Arrived: -3.1% w8/20 p=0.3317 | Stuck outside: -28.2% w6/20 p=0.0835 | EV clearance: +26.8% w18/20 p=0.0017
+  vs diana tidal --set REROUTE_ENABLED=False  Delay/veh: -8.5% w7/20 p=0.2611 | Avg waiting: -1.9% w9/20 p=0.9273 | Arrived: -2.2% w8/20 p=0.3683 | Stuck outside: -12.0% w10/20 p=0.5015 | EV clearance: -7.6% w9/20 p=0.6477
+  vs diana tidal --set PREDICT_ENABLED=False  Delay/veh: -2.1% w11/20 p=0.9273 | Avg waiting: -9.5% w11/20 p=0.8695 | Arrived: -0.4% w12/20 p=0.9563 | Stuck outside: -8.4% w11/20 p=0.8695 | EV clearance: -14.7% w8/20 p=0.3118
+  vs diana tidal --set DOWNSTREAM_ENABLED=Fal Delay/veh: -0.9% w9/20 p=0.9563 | Avg waiting: +29.9% w13/20 p=0.3683 | Arrived: +1.5% w10/20 p=0.7285 | Stuck outside: +6.9% w11/20 p=0.5958 | EV clearance: +5.1% w12/20 p=0.5706
+  vs dgmarl tidal                             Delay/veh: +4.3% w13/20 p=0.2943 | Avg waiting: +39.2% w17/20 p=0.0073 | Arrived: +2.6% w15/20 p=0.0731 | Stuck outside: +21.1% w15/20 p=0.0240 | EV clearance: +30.5% w19/20 p=0.0006
