@@ -202,6 +202,22 @@ REROUTE_FIX = True    # [FIX RR-2] False restores the old (self-cancelling) advi
 # (effective demand becomes the local queue alone) and the smoothed
 # downstream-load trigger for turn advice (it reacts to the current load).
 PREDICT_ENABLED = True
+# [FIX PR-1] How the upstream forecast enters effective demand.
+#   "max"     : effective = max(local, EMA of the upstream neighbour's whole
+#               queue in that direction), updated every DELTA_T. This is the
+#               original design. It counts every vehicle queued upstream as
+#               if it had already arrived, including vehicles held at a red
+#               light there, so on larger grids, where most approaches have a
+#               queued upstream neighbour, it gives green to traffic that is
+#               not coming yet (measured 2026-12: +9.2% delay on 8x8).
+#   "arrival" : effective = local + PRED_GAIN x EMA of the traffic the
+#               upstream neighbour is releasing toward this junction now
+#               (its queue in that direction times the share of that
+#               approach its current green serves), updated every fast
+#               tick. Only traffic that is actually on its way counts, and
+#               it adds to the local queue instead of replacing it.
+PREDICT_MODE = "max"
+PRED_GAIN = 0.5
 # Ablation switch for the downstream-load term of phase pressure. False makes
 # effective pressure = upstream demand alone (longest-queue control), which
 # removes the mechanism by which an agent withholds green from movements
@@ -370,6 +386,7 @@ class IMA:
 
         self.weighted_queue   = defaultdict(float)
         self.congestion_score = defaultdict(float)
+        self.arrival_ema      = defaultdict(float)   # [FIX PR-1]
         # [FIX RR-1] per-direction EMA of the DOWNSTREAM neighbour's load;
         # the predictive trigger for turn advice. See predict().
         self.downstream_load_ema = defaultdict(float)
@@ -552,11 +569,13 @@ class IMA:
         except Exception:
             return "unknown"
 
-    def receive_neighbor_state(self, neighbor_id, scores, cascaded=None):
+    def receive_neighbor_state(self, neighbor_id, scores, cascaded=None,
+                               released=None):
         """Receive state packet from neighboring IMA."""
         self.neighbor_scores[neighbor_id] = {
             "scores": scores,
-            "cascaded": cascaded  # 2-hop summary
+            "cascaded": cascaded,  # 2-hop summary
+            "released": released,  # [FIX PR-1]
         }
 
     def predict(self):
@@ -1046,9 +1065,12 @@ class IMA:
                 local_norm = min(local_score / NORM_DIV, NORM_CAP)
             else:
                 local_norm = min(local_score / 50.0, 3.0)
-            predicted_norm = (self.congestion_score.get(direction, 0.0)
-                              if PREDICT_ENABLED else 0.0)
-            effective = max(local_norm, predicted_norm)
+            if PREDICT_ENABLED and PREDICT_MODE == "arrival":
+                effective = local_norm + PRED_GAIN * self.arrival_ema.get(direction, 0.0)
+            else:
+                predicted_norm = (self.congestion_score.get(direction, 0.0)
+                                  if PREDICT_ENABLED else 0.0)
+                effective = max(local_norm, predicted_norm)
             down = (self._get_downstream_load(direction)
                     if DOWNSTREAM_ENABLED else 0.0)
             pressures[direction] = effective - down
@@ -1783,9 +1805,36 @@ class IMA:
         return {
             "id": self.id,
             "scores": dict(self.weighted_queue),
+            "released": self._released_shares(),   # [FIX PR-1]
             "emergency_flag": self.emergency_flag,
             "ev_trajectory": self.ev_trajectory
         }
+
+    def _released_shares(self):
+        """[FIX PR-1] Share of each approach the current green releases.
+        An unsignalised junction releases every approach; a yellow releases
+        none. Read from this agent's own signal, so it is local state."""
+        if not self.has_tls:
+            return {d: 1.0 for d in ("N", "S", "E", "W")}
+        if self._seen_phase is None or self._service is None:
+            return {}
+        return dict(self._service.get(self._seen_phase, {}))
+
+    def _update_arrival_forecast(self):
+        """[FIX PR-1] EMA of normalised traffic the upstream neighbour is
+        releasing toward this junction, per arrival direction."""
+        upstream_compass = {"N": "S", "S": "N", "E": "W", "W": "E"}
+        for d in ("N", "S", "E", "W"):
+            up = get_directional_neighbor(self.id, upstream_compass[d],
+                                          self.all_node_ids)
+            inflow = 0.0
+            data = self.neighbor_scores.get(up) if up else None
+            if data:
+                raw = (data["scores"].get(d, 0.0)
+                       * (data.get("released") or {}).get(d, 0.0))
+                inflow = min(raw / NORM_DIV, NORM_CAP)
+            self.arrival_ema[d] = (ALPHA * self.arrival_ema.get(d, 0.0)
+                                   + (1 - ALPHA) * inflow)
 
     def get_log(self):
         return pd.DataFrame(self.log)
@@ -1873,7 +1922,8 @@ class DIANANetwork:
                     agent.receive_neighbor_state(
                         neighbor_id,
                         packet["scores"],
-                        cascaded=cascaded
+                        cascaded=cascaded,
+                        released=packet.get("released"),
                     )
             # NOTE: emergency propagation is handled separately via
             # directional targeting (_propagate_emergency).
@@ -2041,6 +2091,9 @@ class DIANANetwork:
         # as step(), just more often), so downstream terms are current.
         if OWN_SIGNAL:
             self._broadcast()
+            if PREDICT_ENABLED and PREDICT_MODE == "arrival":
+                for agent in self.agents.values():
+                    agent._update_arrival_forecast()
             for agent in self.agents.values():
                 agent.control_tick()
         if REROUTE_INTERVAL_FAST:
