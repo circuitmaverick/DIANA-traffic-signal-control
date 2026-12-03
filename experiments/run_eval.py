@@ -74,6 +74,10 @@ def main():
     ap.add_argument("--set", action="append", default=[],
                     help="override a diana_controller module constant, NAME=VALUE")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--grid", type=int, default=3,
+                    help="n for an n x n grid; 3 is the paper network. Larger grids "
+                         "are built by experiments/make_grid_scenario.py and run "
+                         "the 1x profile only.")
     ap.add_argument("--incident", default="",
                     help="EDGE:START:END -- incident on EDGE between START and END "
                          "seconds: traffic crawls past at 2 m/s (about a third of "
@@ -83,8 +87,39 @@ def main():
                          "lane for some turns, so closing it strands vehicles.)")
     a = ap.parse_args()
 
+    global ALL_NODES, TLS_NODES, ADJACENCY
+    cfg = PROFILES[a.profile]
+    if a.grid != 3:
+        import grid_topology as gt
+        if a.profile != "1x":
+            raise SystemExit("larger grids have the 1x profile only")
+        cfg = f"config/grid{a.grid}_1x.sumocfg"
+        ALL_NODES = gt.nodes(a.grid)
+        TLS_NODES = sorted(gt.tls_nodes(a.grid))
+        ADJACENCY = gt.adjacency(a.grid)
+
+    def topo(mod):
+        if a.grid != 3:
+            gt.install(a.grid, mod)
+        return mod
+
+    import time
+    wall0 = time.perf_counter()
+    tm = {"ctrl_s": 0.0, "calls": 0, "msgs": 0, "per_call": []}
+
+    def timed(fn):
+        def w(*args, **kw):
+            t0 = time.perf_counter()
+            r = fn(*args, **kw)
+            dt = time.perf_counter() - t0
+            tm["ctrl_s"] += dt
+            tm["calls"] += 1
+            tm["per_call"].append(dt)
+            return r
+        return w
+
     tmp = tempfile.mkdtemp(prefix="diana_eval_")
-    cmd = ["sumo", "-c", PROFILES[a.profile], "--step-length", "1",
+    cmd = ["sumo", "-c", cfg, "--step-length", "1",
            "--no-step-log", "--no-warnings", "--seed", str(a.seed),
            "--scale", str(a.demand_scale),
            "--tripinfo-output", os.path.join(tmp, "trip.xml"),
@@ -100,6 +135,7 @@ def main():
     slow_every = 30
     if a.system == "diana":
         import diana_controller as dc
+        topo(dc)
         for kv in a.set:
             k, v = kv.split("=", 1)
             if not hasattr(dc, k):
@@ -108,11 +144,20 @@ def main():
         net = dc.DIANANetwork(ALL_NODES, ADJACENCY, tls_nodes=set(TLS_NODES))
         fast_every = dc.EMERGENCY_SENSE_INTERVAL
         slow_every = int(dc.DELTA_T)
-        fast = net.update_emergency_state
-        slow = net.step
+        # count every 1-hop packet an agent receives (state broadcast and
+        # platoon handoff); emergency alerts are counted by enter_eca_mode
+        for name in ("receive_neighbor_state", "receive_handoff"):
+            orig = getattr(dc.IMA, name)
+            def counted(self, *args, _o=orig, **kw):
+                tm["msgs"] += 1
+                return _o(self, *args, **kw)
+            setattr(dc.IMA, name, counted)
+        fast = timed(net.update_emergency_state)
+        slow = timed(net.step)
         ctrl = net
     elif a.system == "dgmarl":
         import baseline_dgmarl as bd
+        topo(bd)
         pol = os.environ.get("DGMARL_POLICY", "results_v2/dgmarl_policy.pt")
         for kv in a.set:
             k, v = kv.split("=", 1); setattr(bd, k, parse_val(v))
@@ -121,12 +166,12 @@ def main():
         ctrl = bd.make_eval_controller(pol)
         ctrl.interval = bd.DECISION_INTERVAL
         fast_every = ctrl.interval
-        fast = ctrl.step
+        fast = timed(ctrl.step)
     elif a.system == "ccrgs":
         import baseline_ccrgs as bc
         ctrl = bc.make_eval_controller()
         fast_every = ctrl.interval
-        fast = ctrl.step
+        fast = timed(ctrl.step)
     elif a.system == "fixed30":
         # Exactly what controller/baselines.py FixedTimeBaseline does: cut the
         # first NS green to 30 s at t=0, then leave SUMO's 42/3/42/3 program
@@ -193,6 +238,19 @@ def main():
         rr = sum(ag.reroute_count for ag in ctrl.agents.values())
         extra = {"switches": sw, "forced_maxgreen": fm, "reroutes": rr}
     traci.close()
+    n_sig = len(TLS_NODES)
+    sim_s = a.end
+    if tm["calls"]:
+        pc = sorted(tm["per_call"])
+        extra.update({
+            "n_signals": n_sig,
+            "ctrl_ms_per_call": round(1000 * tm["ctrl_s"] / tm["calls"], 3),
+            "ctrl_ms_per_call_p99": round(1000 * pc[int(0.99 * (len(pc) - 1))], 3),
+            "ctrl_ms_per_agent_call": round(1000 * tm["ctrl_s"] / tm["calls"] / n_sig, 4),
+            "msgs_per_agent_s": round(tm["msgs"] / len(ALL_NODES) / sim_s, 4),
+        })
+    extra["wall_s"] = round(time.perf_counter() - wall0, 1)
+    extra["grid"] = a.grid
 
     # tripinfo
     import xml.etree.ElementTree as ET

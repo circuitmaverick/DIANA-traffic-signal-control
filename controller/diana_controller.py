@@ -308,10 +308,16 @@ EDGE_DIRECTION_MAP = {
     ("B2", "A2"): "W",
 }
 
+# Grid extent used by get_directional_neighbor(). The paper network is 3x3;
+# controller/grid_topology.py resets these (and TLS_NODES,
+# PRIORITY_NODES, EDGE_DIRECTION_MAP) for the larger-grid experiments.
+GRID_COLS = ["A", "B", "C"]
+GRID_ROWS = 3
+
 def _parse_node(node_id):
     """Split a node ID like 'B1' into (column, row)."""
-    col = node_id[0]   # 'A', 'B', 'C'
-    row = int(node_id[1])  # 0, 1, 2
+    col = node_id[0]        # 'A', 'B', 'C', ...
+    row = int(node_id[1:])  # 0, 1, 2, ...
     return col, row
 
 def get_directional_neighbor(node_id, direction, all_nodes):
@@ -324,7 +330,7 @@ def get_directional_neighbor(node_id, direction, all_nodes):
         rows    0 < 1 < 2 run North -> South
     """
     col, row = _parse_node(node_id)
-    col_order = ["A", "B", "C"]
+    col_order = GRID_COLS
     col_idx = col_order.index(col)
 
     if direction == "N":
@@ -338,7 +344,7 @@ def get_directional_neighbor(node_id, direction, all_nodes):
     else:
         return None
 
-    if not (0 <= target_row <= 2) or not (0 <= target_col_idx <= 2):
+    if not (0 <= target_row < GRID_ROWS) or not (0 <= target_col_idx < len(col_order)):
         return None
 
     target_id = f"{col_order[target_col_idx]}{target_row}"
