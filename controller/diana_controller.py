@@ -216,8 +216,12 @@ PREDICT_ENABLED = True
 #               approach its current green serves), updated every fast
 #               tick. Only traffic that is actually on its way counts, and
 #               it adds to the local queue instead of replacing it.
-PREDICT_MODE = "max"
-PRED_GAIN = 0.5
+# Selected 2026-12 on tuning seeds 1-5 only (3x3 normal and tidal, 5x5):
+# arrival mode with gain 1.0 had the lowest delay relative to no prediction
+# averaged over the three (0.93 of it), against 1.00 for "max" and 0.95 for
+# gain 0.25. Evaluation seeds were not used.
+PREDICT_MODE = "arrival"
+PRED_GAIN = 1.0
 # Ablation switch for the downstream-load term of phase pressure. False makes
 # effective pressure = upstream demand alone (longest-queue control), which
 # removes the mechanism by which an agent withholds green from movements
