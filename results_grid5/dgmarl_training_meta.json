@@ -1,0 +1,14 @@
+{
+  "episodes": 60,
+  "training_wall_clock_s": 1931.0,
+  "device": "cpu",
+  "torch_version": "2.15.0+cu132",
+  "hyperparameters_not_from_paper": {
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_eps": 0.2,
+    "lr": 0.0003,
+    "ppo_epochs": 4,
+    "minibatch": 64
+  }
+}
