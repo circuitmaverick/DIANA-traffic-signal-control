@@ -19,31 +19,56 @@ NAME = {"fixed30": "Fixed-Time", "ccrgs": "CCRGS", "dgmarl": "DGMARL", "diana": 
 
 def load():
     runs = defaultdict(dict)        # (grid, key) -> seed -> record
-    for f in ("final.jsonl", "final_dgmarl.jsonl"):
+    for f in ("final.jsonl", "final_dgmarl.jsonl", "diana_v2.jsonl"):
         for l in open(os.path.join(OUT, f)):
             r = json.loads(l)
-            if r.get("profile") != "1x" or "error" in r:
+            if r.get("profile") != "1x" or "error" in r or r.get("incident"):
                 continue
             if r["tag"] in ("fixed30 1x", "ccrgs 1x", "dgmarl 1x", "diana 1x"):
-                runs[(3, r["system"])][r["seed"]] = r
+                key = r["system"]
+                if key == "diana" and f == "final.jsonl":
+                    runs[(3, "diana-max")][r["seed"]] = r
+                    continue
+                runs[(3, key)][r["seed"]] = r
             elif r["tag"] == "diana 1x --set PREDICT_ENABLED=False":
                 runs[(3, "diana-nopred")][r["seed"]] = r
     timing = defaultdict(list)
-    for l in open(os.path.join(OUT, "scale.jsonl")):
-        r = json.loads(l)
-        if "error" in r:
+    # scale.jsonl: baselines, no-prediction runs, and DIANA with the earlier
+    # upstream-queue forecast (PREDICT_MODE="max", the default when they ran).
+    # scale_v2.jsonl: DIANA with the arrival forecast (the current default).
+    for fname, cur in (("scale.jsonl", False), ("scale_v2.jsonl", True)):
+        path = os.path.join(OUT, fname)
+        if not os.path.exists(path):
             continue
-        g = r.get("grid", 3)
-        if "ctrl_ms_per_agent_call" in r:
-            key = r["system"] + ("-nopred" if "PREDICT_ENABLED=False" in r["tag"] else "")
-            timing[(g, key)].append(r)
-        if g == 3:
-            continue
-        key = r["system"]
-        if "PREDICT_ENABLED=False" in r["tag"]:
-            key = "diana-nopred"
-        runs[(g, key)][r["seed"]] = r
+        for l in open(path):
+            r = json.loads(l)
+            if "error" in r:
+                continue
+            g = r.get("grid", 3)
+            key = r["system"]
+            if "PREDICT_ENABLED=False" in r["tag"]:
+                key = "diana-nopred"
+            elif key == "diana" and not cur:
+                key = "diana-max"
+            if "ctrl_ms_per_agent_call" in r:
+                timing[(g, key)].append(r)
+            if g != 3:
+                runs[(g, key)][r["seed"]] = r
+    # Timing comes from timing.jsonl when present: two seeds per grid and
+    # system run one at a time on an otherwise idle machine, so that the
+    # wall-clock figures are comparable across grids.
+    tpath = os.path.join(OUT, "timing.jsonl")
+    if os.path.exists(tpath):
+        timing = defaultdict(list)
+        for l in open(tpath):
+            r = json.loads(l)
+            if "error" not in r and "ctrl_ms_per_call" in r:
+                timing[(r.get("grid", 3), r["system"])].append(r)
     return runs, timing
+
+
+def r_sig(rs):
+    return rs[0].get("n_signals") or 5
 
 
 def paired(a, b, k="delay"):
@@ -77,7 +102,7 @@ def main(out_dir):
             if not r:
                 cells.append(("--", "--")); continue
             m = st.mean(v["delay"] for v in r.values())
-            e = st.mean(v["ev_mean30"] for v in r.values() if v["ev_mean30"] is not None)
+            e = st.mean(v["ev_mean"] for v in r.values() if v["ev_mean"] is not None)
             cells.append((f"{m:.1f}", f"{e:.1f}"))
             num[f"g{g}_{s}_delay"] = round(m, 1)
             num[f"g{g}_{s}_ev"] = round(e, 1)
@@ -89,32 +114,37 @@ def main(out_dir):
                 num[f"g{g}_vs_{s}_delay_pct"] = round(100 * (md - mb) / mb, 1)
                 num[f"g{g}_vs_{s}_delay_p"] = p
                 num[f"g{g}_vs_{s}_delay_wins"] = f"{wins}/{n}"
-                me, mbe, pe, n, wins = paired(d, r, "ev_mean30")
+                me, mbe, pe, n, wins = paired(d, r, "ev_mean")
                 num[f"g{g}_vs_{s}_ev_pct"] = round(100 * (me - mbe) / mbe, 1)
                 num[f"g{g}_vs_{s}_ev_p"] = pe
                 num[f"g{g}_vs_{s}_ev_wins"] = f"{wins}/{n}"
-        npd = runs.get((g, "diana-nopred"), {})
-        if npd:
-            md, mn, p, n, _ = paired(d, npd)
-            num[f"g{g}_pred_delay_pct"] = round(100 * (md - mn) / mn, 1)
-            num[f"g{g}_pred_delay_p"] = p
-            num[f"g{g}_pred_n"] = n
+        for abl in ("diana-nopred", "diana-max"):
+            o = runs.get((g, abl), {})
+            if o:
+                md, mo, p, n, _ = paired(d, o)
+                num[f"g{g}_{abl}_delay"] = round(mo, 1)
+                num[f"g{g}_{abl}_delay_pct"] = round(100 * (mo - md) / md, 1)
+                num[f"g{g}_{abl}_delay_p"] = p
+                me, moe, pe, n, _ = paired(d, o, "ev_mean")
+                num[f"g{g}_{abl}_ev_pct"] = round(100 * (moe - me) / me, 1)
+                num[f"g{g}_{abl}_ev_p"] = pe
         t = timing.get((g, "diana"), [])
         if t:
-            num[f"g{g}_ms_per_agent"] = round(st.mean(r["ctrl_ms_per_agent_call"] for r in t), 2)
+            num[f"g{g}_ms_per_agent"] = round(st.mean(r["ctrl_ms_per_call"] for r in t) / (g * g), 2)
             num[f"g{g}_ms_per_call"] = round(st.mean(r["ctrl_ms_per_call"] for r in t), 1)
             num[f"g{g}_msgs_per_agent_s"] = round(st.mean(r["msgs_per_agent_s"] for r in t), 2)
         tg = timing.get((g, "dgmarl"), [])
         if tg:
-            num[f"g{g}_dgmarl_ms_per_agent"] = round(st.mean(r["ctrl_ms_per_agent_call"] for r in tg), 2)
+            num[f"g{g}_dgmarl_ms_per_agent"] = round(st.mean(r["ctrl_ms_per_call"] for r in tg) / r_sig(tg), 2)
         nseed = len(d)
         rows.append((g, sig, nseed, cells))
 
     L = [r"\begin{table}[t]", r"\centering",
          r"\caption{Scaling with network size at matched demand (1$\times$). "
          r"Mean delay per vehicle (s) and mean EV clearance time (s); "
-         r"per-agent control time is wall-clock per $3$\,s control tick, "
-         r"including simulator I/O.}",
+         r"ms/agent: DIANA's wall-clock time per agent per $3$\,s control tick, "
+         r"including the simulator calls that stand in for camera reads; "
+         r"msg/agent/s: packets received per agent per second.}",
          r"\label{tab:scale}", r"\setlength{\tabcolsep}{3.2pt}",
          r"\begin{tabular}{@{}l" + "c" * len(SYS) + r"cc@{}}", r"\toprule",
          r"Grid (signals, seeds) & " + " & ".join(NAME[s] for s in SYS)
@@ -123,7 +153,7 @@ def main(out_dir):
         ms = num.get(f"g{g}_ms_per_agent"); msg = num.get(f"g{g}_msgs_per_agent_s")
         L.append(f"${g}\\times{g}$ ({sig}, {nseed}) delay & "
                  + " & ".join(c[0] for c in cells)
-                 + f" & {ms if ms is not None else '--'} & {msg if msg is not None else '--'} \\\\")
+                 + f" & {f'{ms:.2f}' if ms is not None else '--'} & {f'{msg:.2f}' if msg is not None else '--'} \\\\")
         L.append(r"\quad EV clearance & " + " & ".join(c[1] for c in cells) + r" & & \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     open(os.path.join(out_dir, "tab_scale.tex"), "w").write("\n".join(L))

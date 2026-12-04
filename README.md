@@ -11,6 +11,13 @@ the phase by a max-pressure rule with hysteresis. Emergency vehicles trigger a
 corridor pre-emption mode (ECA) that is propagated hop by hop. No central
 server and no GPU are needed at run time.
 
+Demand forecast: each agent adds to its local queue an exponential moving
+average of the traffic its upstream neighbour is *releasing* toward it (the
+neighbour's queue times the share its current green serves), updated every
+3 s (`PREDICT_MODE="arrival"`, `PRED_GAIN=1.0`). The earlier forecast, which
+treated the neighbour's whole queue as arriving demand, is kept as
+`PREDICT_MODE="max"` for the ablation.
+
 ## Repository layout
 
 | Path | Contents |
@@ -24,7 +31,10 @@ server and no GPU are needed at run time.
 | `experiments/batch.py` | Runs many configs × seeds in parallel and appends to a JSONL file |
 | `experiments/analyze.py` | Paired Wilcoxon signed-rank comparison across seeds |
 | `experiments/make_tables.py` | Regenerates the paper's results tables and every quoted number from the raw JSONL |
-| `experiments/out/*.jsonl` | Raw per-seed results reported in the paper (seeds 11–30) |
+| `experiments/out/*.jsonl` | Raw per-seed results reported in the paper: `final*.jsonl` and `incident.jsonl` (3x3, baselines and the earlier forecast), `diana_v2.jsonl` (3x3, current DIANA and its ablations), `scale.jsonl` / `scale_v2.jsonl` (5x5 and 8x8) |
+| `experiments/make_grid_scenario.py`, `network/grid/`, `config/grid*_1x.sumocfg` | Larger grids built like the 3x3 one, with demand matched to its 1x profile |
+| `controller/grid_topology.py` | Topology tables for any n x n grid |
+| `results_grid5/`, `results_grid8/` | DGMARL policies trained on the larger grids |
 | `CHANGELOG_controller_fixes.md` | The control-law defects found and fixed, with the switch for each |
 
 ## Setup
@@ -63,6 +73,19 @@ python experiments/batch.py experiments/out/my_run.jsonl \
     "diana tidal" "fixed30 tidal" "ccrgs tidal" "dgmarl tidal" \
     --seeds 11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30 --jobs 4
 ```
+
+## Larger grids
+
+```bash
+python experiments/make_grid_scenario.py 5 8          # already built; rebuilds identically
+python experiments/run_eval.py --system diana --grid 8 --seed 11
+python experiments/train_dgmarl_grid.py 8 60          # DGMARL for the 8x8 grid
+DGMARL_POLICY=results_grid8/dgmarl_policy.pt python experiments/run_eval.py --system dgmarl --grid 8 --seed 11
+python experiments/scale_tables.py experiments/out/tables
+```
+
+`run_eval.py` also records per-agent control time per tick and packets
+received per agent per second.
 
 ## Reproducing the paper's tables
 

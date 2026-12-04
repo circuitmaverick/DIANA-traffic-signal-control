@@ -14,9 +14,13 @@ from scipy.stats import wilcoxon
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "experiments", "out")
 
+V1 = ("final.jsonl", "incident.jsonl")   # DIANA runs made with PREDICT_MODE="max"
+
 def load(*files):
     by = defaultdict(dict)
     for f in files:
+        if not os.path.exists(os.path.join(OUT, f)):
+            continue
         for l in open(os.path.join(OUT, f)):
             r = json.loads(l)
             if "error" in r:
@@ -25,9 +29,15 @@ def load(*files):
             scen = r["profile"] if not inc else f'inc_{inc.split(":")[0]}'
             tag = r["tag"].replace(f" --incident {inc}", "") if inc else r["tag"]
             by[(scen, tag)][r["seed"]] = r
+            # Full-DIANA runs in the v1 files used the original upstream-queue
+            # forecast; keep them as that ablation once diana_v2.jsonl
+            # (arrival-aware forecast, the default) overrides the plain tag.
+            if f in V1 and tag in ("diana 1x", "diana tidal"):
+                by[(scen, tag + " --set PREDICT_MODE=max")][r["seed"]] = r
     return by
 
-BY = load("final.jsonl", "final_dgmarl.jsonl", "final_dgmarl_old.jsonl", "incident.jsonl")
+BY = load("final.jsonl", "final_dgmarl.jsonl", "final_dgmarl_old.jsonl", "incident.jsonl",
+          "diana_v2.jsonl")
 
 SCEN = [("1x", "Normal (1$\\times$)", "1x"), ("tidal", "Tidal", "tidal"),
         ("inc_A1B1", "Incident A1$\\to$B1", "1x"), ("inc_B1B2", "Incident B1$\\to$B2", "1x")]
@@ -39,7 +49,8 @@ LEGACY = ("--set OWN_SIGNAL=False --set SHARED_SCALE=False --set ECA_VIA_YELLOW=
           "--set REROUTE_FIX=False")
 ABL = [("ECA_ENABLED=False", "Emergency preemption (ECA)"),
        ("REROUTE_ENABLED=False", "Turn advice (rerouting)"),
-       ("PREDICT_ENABLED=False", "EMA prediction"),
+       ("PREDICT_ENABLED=False", "Arrival forecast (prediction)"),
+       ("PREDICT_MODE=max", "Arrival forecast $\\to$ upstream-queue forecast"),
        ("DOWNSTREAM_ENABLED=False", "Downstream-load term"),
        ("LEGACY", "All corrections (original control law)")]
 
