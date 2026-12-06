@@ -690,7 +690,7 @@ class IMA:
         BUG FIX #2 — decide() previously did nothing at all
         (no phase switch, no green extension) whenever
         max_pressure didn't exceed a 0.15 threshold. Compared
-        against baseline_max_pressure.py's actual MaxPressureController,
+        against a standard max-pressure controller,
         which acts (extends or switches) on literally every
         control tick regardless of pressure magnitude, this
         threshold meant DIANA was silently ceding control to
@@ -1214,8 +1214,7 @@ class IMA:
         max-pressure-style decide() was computing
         `pressure = local_norm - 0.5` (a constant), never actually
         reading real downstream congestion — a likely major
-        contributor to DIANA underperforming the Max-Pressure
-        baseline, which does read real downstream data correctly.
+        contributor to DIANA's poor results before this fix.
         Direction "N" (traffic moving north) heads TO the node to
         the North, so its downstream neighbor is compass direction
         "N" itself — unlike upstream, downstream compass direction
