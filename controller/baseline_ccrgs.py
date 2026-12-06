@@ -36,7 +36,7 @@ DBSCAN_MIN_SAMPLES = 3
 
 
 class MetricsCollector:
-    """Identical structure to baseline_max_pressure.py's collector."""
+    """Metrics collector shared in structure with baseline_dgmarl.py."""
 
     def __init__(self, system_name):
         self.system_name = system_name

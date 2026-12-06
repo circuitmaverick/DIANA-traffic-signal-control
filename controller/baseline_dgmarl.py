@@ -40,7 +40,7 @@
 #   - Same 30 s control interval (DELTA_T)
 #   - Same 20 s minimum green (MIN_GREEN)
 #   - Same 45 s maximum green (MAX_GREEN)
-#   - Identical MetricsCollector to baseline_ccrgs.py / baseline_max_pressure.py
+#   - Identical MetricsCollector to baseline_ccrgs.py
 #   - Same seed, same .sumocfg, same route file
 #
 # USAGE
@@ -71,8 +71,8 @@ except ImportError:
 # ─────────────────────────────────────────────────────────────
 SIMULATION_DURATION = 3600
 DELTA_T             = 30      # control interval (s) — matches DIANA
-MIN_GREEN           = 20.0    # matches DIANA + Max-Pressure
-MAX_GREEN           = 45.0    # matches DIANA + Max-Pressure
+MIN_GREEN           = 20.0    # matches DIANA
+MAX_GREEN           = 45.0    # matches DIANA
 Q_NORM              = 50.0    # queue normalisation, matches DIANA's Q_max
 OUTFLOW_HORIZON     = 10.0    # H in their Eq. (2), seconds
 V_NORM              = 13.89   # 50 km/h reference speed for outflow estimate
@@ -147,7 +147,7 @@ STATIC_FEATURES        = 2  # elapsed green (normalised), current phase
 # METRICS — byte-identical in behaviour to the other baselines
 # ─────────────────────────────────────────────────────────────
 class MetricsCollector:
-    """Identical structure to baseline_ccrgs.py / baseline_max_pressure.py."""
+    """Identical structure to baseline_ccrgs.py."""
 
     def __init__(self, system_name):
         self.system_name = system_name

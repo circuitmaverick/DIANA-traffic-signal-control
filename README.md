@@ -25,7 +25,7 @@ treated the neighbour's whole queue as arriving demand, is kept as
 | `network/` | SUMO 3×3 grid network (`diana_network.net.xml`) and demand files: stationary (`diana_demand.rou.xml`), tidal (`demand_tidal.rou.xml`), ramp (`demand_ramp.rou.xml`) |
 | `config/` | SUMO configurations, one per demand profile |
 | `controller/diana_controller.py` | The DIANA controller. Every fix and component sits behind a module constant (e.g. `PREDICT_ENABLED`, `DOWNSTREAM_ENABLED`, `ECA_ENABLED`, `REROUTE_ENABLED`) so it can be ablated |
-| `controller/baselines.py`, `baseline_ccrgs.py`, `baseline_dgmarl.py`, `baseline_max_pressure.py` | Baselines: Fixed-Time, CCRGS, DGMARL (graph-attention MARL) and max-pressure |
+| `controller/baselines.py`, `baseline_ccrgs.py`, `baseline_dgmarl.py` | Baselines: Fixed-Time, CCRGS and DGMARL (graph-attention MARL) |
 | `results_v2/dgmarl_policy.pt` | The trained DGMARL policy used in the paper (CPU, ~80 KB) |
 | `experiments/run_eval.py` | One evaluation run: same loop and same metric code for every system; prints one `RESULT {json}` line |
 | `experiments/batch.py` | Runs many configs × seeds in parallel and appends to a JSONL file |
